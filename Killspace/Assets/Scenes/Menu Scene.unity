@@ -1867,7 +1867,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.1716358, g: 0.2735849, b: 0.25434923, a: 0}
+  m_BackGroundColor: {r: 0.0796992, g: 0.084905684, b: 0.08390444, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

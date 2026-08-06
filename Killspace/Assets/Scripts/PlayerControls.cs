@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class PlayerControls : MonoBehaviour
 {
-    [SerializeField] ParticleSystem gun;
+    [SerializeField] ParticleSystem[] arsenal;
     [SerializeField] float firingDelay = 1f;
     [SerializeField] GameObject explosion;
 
@@ -77,13 +77,24 @@ public class PlayerControls : MonoBehaviour
         if(isDead)
             return;
 
-        if (!gun.isEmitting && !isFiring)
+        if(isFiring)
+            return;
+
+        switch (gunIndex)
         {
-            isFiring = true;
-            gun.Emit(1);
-            gunSound.Play();
-            StartCoroutine(ReloadDelay());
+            case 0:SingleGunFire();break;
+            case 1:DualGunFire(); break;
+            case 2: TriGunFire(); break;
+            case 3: QuadGunFire(); break;
+            case 4: AllGunsFire(); break;
+            default: break;
         }
+
+        // QuadGunFire();
+        // TriGunFire();
+        // DualGunFire();
+        // SingleGunFire();
+        // AllGunsFire();
     }
 
     IEnumerator ReloadDelay()
@@ -107,7 +118,15 @@ public class PlayerControls : MonoBehaviour
     {
         if (collision.CompareTag("Crate"))
         {
-            IncreaseHealth();
+            int choice = (int)Random.Range(0, 2);
+
+            switch (choice)
+            {
+                case 0:IncreaseHealth(); break;
+                case 1:IncreaseArsenal();break;
+                default:break;
+            }
+            
             Destroy(collision.gameObject);
         }
     }
@@ -166,7 +185,9 @@ public class PlayerControls : MonoBehaviour
 
         if (Application.isMobilePlatform)
         {
+            #if UNITY_ANDROID
             Handheld.Vibrate();
+            #endif
         }
 
         Instantiate(hitParticles, transform.position, Quaternion.identity);
@@ -185,8 +206,97 @@ public class PlayerControls : MonoBehaviour
         FindObjectOfType<ScoreKeeper>().DisplayVoiceText("+1 Extra Life!!");
     }
 
-    void UpgradeGun()
+    void IncreaseArsenal()
     {
+        FindObjectOfType<ScoreKeeper>().DisplayVoiceText("Gun Upgrade!!");
+        gunIndex = (int)Mathf.Clamp(gunIndex + 1, 0, arsenal.Length - 1);
+    }
 
+    void SingleGunFire()
+    {
+        if (!arsenal[0].isEmitting && !isFiring)
+        {
+            arsenal[0].Emit(1);
+            gunSound.Play();
+        }
+        isFiring = true;
+        StartCoroutine(ReloadDelay());
+    }
+
+    void DualGunFire()
+    {
+        if (!arsenal[1].isEmitting && !isFiring)
+        {
+            arsenal[1].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[3].isEmitting && !isFiring)
+        {
+            arsenal[3].Emit(1);
+            gunSound.Play();
+        }
+        isFiring = true;
+        StartCoroutine(ReloadDelay());
+    }
+
+    void TriGunFire()
+    {
+        if (!arsenal[0].isEmitting && !isFiring)
+        {
+            arsenal[0].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[1].isEmitting && !isFiring)
+        {
+            arsenal[1].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[3].isEmitting && !isFiring)
+        {
+            arsenal[3].Emit(1);
+            gunSound.Play();
+        }
+        isFiring = true;
+        StartCoroutine(ReloadDelay());
+    }
+
+    void QuadGunFire()
+    {
+        if (!arsenal[1].isEmitting && !isFiring)
+        {
+            arsenal[1].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[3].isEmitting && !isFiring)
+        {
+            arsenal[3].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[2].isEmitting && !isFiring)
+        {
+            arsenal[2].Emit(1);
+            gunSound.Play();
+        }
+        if (!arsenal[4].isEmitting && !isFiring)
+        {
+            arsenal[4].Emit(1);
+            gunSound.Play();
+        }
+        isFiring = true;
+        StartCoroutine(ReloadDelay());
+    }
+
+    void AllGunsFire()
+    {
+        foreach (var gun in arsenal)
+        {
+            if (!gun.isEmitting && !isFiring)
+            {
+                gun.Emit(1);
+                gunSound.Play();
+            }
+        }
+        isFiring = true;
+        StartCoroutine(ReloadDelay());
     }
 }

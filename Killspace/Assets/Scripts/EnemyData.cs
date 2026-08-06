@@ -36,6 +36,7 @@ public class EnemyData : MonoBehaviour
     private void Start()
     {
         StartCoroutine(StartAllThrusters(0.5f));
+        baseHealth = baseHealth + (FindObjectOfType<GameManager>().GetCurrentLevel() * (float)Random.Range(0.5f, 1));
     }
 
     private void OnParticleCollision(GameObject other)
@@ -49,10 +50,11 @@ public class EnemyData : MonoBehaviour
             baseHealth--;
 
             if (DataHandlerScript.instance.diffLevel == 0)
-                baseHealth = -2;
+                baseHealth = 0;
 
-            if (baseHealth < 0 && !isDead)
+            if (baseHealth <= 0 && !isDead)
             {
+                StopAllThrusters();
                 isDead = true;
                 FindObjectOfType<GameManager>().IncreaseScore(rewardScore);
                 var inst = Instantiate(explosion, transform.position + new Vector3(0, 0, -5), Quaternion.identity);
@@ -61,8 +63,7 @@ public class EnemyData : MonoBehaviour
                 // shipCollider.SetActive(false);
                 Destroy(shipCollider);
                 // thruster.Stop();
-
-                StopAllThrusters();
+                
                 if (Random.value <= 0.1f && !manager.isCrateReset)
                 {
                     manager.RelaxCrateSpawning();
@@ -89,9 +90,16 @@ public class EnemyData : MonoBehaviour
 
     void StopAllThrusters()
     {
-        foreach(var unit in thruster)
+        StartCoroutine(StopAllthrusters());
+    }
+
+    IEnumerator StopAllthrusters()
+    {
+        yield return null;
+        foreach (var unit in thruster)
         {
             unit.Stop();
+            Destroy(unit);
         }
     }
 
@@ -102,7 +110,8 @@ public class EnemyData : MonoBehaviour
         {
             foreach (var unit in thruster)
             {
-                unit.Play();
+                if(unit != null)
+                    unit.Play();
             }
         }
     }

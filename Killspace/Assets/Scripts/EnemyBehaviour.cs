@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum EnemyType
@@ -15,31 +14,36 @@ public enum EnemyType
 
 public class EnemyBehaviour : MonoBehaviour
 {
+    [Header("Firing")]
     [SerializeField] float firingChance = 0.7f;
-    [SerializeField] float firingDelay = 0;
+    [SerializeField] float firingDelay = 0.1f;
     [SerializeField] ParticleSystem[] gun;
-    // [SerializeField] float moveSpeed = 2f;
-    // [SerializeField] float thrust = 20f;
 
-    Coroutine firingSystem;
-    EnemyData eData;
+    [Header("Firing Sprites")]
+    [SerializeField] Sprite[] firingSprites;
+    [SerializeField] Sprite idleSprite;
+    [SerializeField] SpriteRenderer shipRenderer;
+
+    [Header("Safety Limits")]
+    [SerializeField] float minimumFireInterval = 0.5f;  // never fire faster than this
+    [SerializeField] int maxBurstRounds = 6;            // prevents insane bursts
 
     [SerializeField] EnemyType type;
 
-    // STRING CONSTANTS
-    const string SHOOT_ANIMATION = "isShooting";
+    EnemyData eData;
+    Coroutine firingSystem;
 
-    private void Awake()
-    {        
+    bool isAnimating;
+
+    void Awake()
+    {
         eData = GetComponent<EnemyData>();
-        // StartCoroutine(ChangeDirection());
-        // direction = (Random.Range(0, 2) == 0 ? -1 : 1);
         firingSystem = StartCoroutine(RandomGunFire());
     }
 
-    private void Update()
+    void Update()
     {
-        if(transform.position.y < -10)
+        if (transform.position.y < -10f)
         {
             Destroy(gameObject);
         }
@@ -47,35 +51,105 @@ public class EnemyBehaviour : MonoBehaviour
 
     IEnumerator RandomGunFire()
     {
-        yield return new WaitForSeconds(Random.Range(1, 3));
+        yield return new WaitForSeconds(Random.Range(1f, 3f));
 
         while (!eData.IsShipDestroyed())
         {
-            yield return new WaitForSeconds(Random.Range(1, 7 - DataHandlerScript.instance.diffLevel));
-            if (Random.value < firingChance)
+            float waitTime = GetClampedFireInterval();
+            yield return new WaitForSeconds(waitTime);
+
+            if (Random.value >= firingChance)
+                continue;
+
+            switch (type)
             {
-                // Debug.Log("FIRING");
-                // gun.Emit(1);
-                if(type == EnemyType.type01)
-                {
-                    foreach (var firing in gun)
-                    {
-                        yield return new WaitForSeconds(firingDelay);
-                        GetComponent<Animator>().SetTrigger(SHOOT_ANIMATION);
-                        firing.Emit(1);
-                    }
-                }
-                if (type == EnemyType.type02)
-                {
-                    foreach (var firing in gun)
-                    {
-                        yield return new WaitForSeconds(firingDelay);
-                        GetComponent<Animator>().SetTrigger(SHOOT_ANIMATION);
-                        firing.Emit(1);
-                    }
-                }
+                case EnemyType.type01:
+                    yield return FireSingleRound();
+                    break;
+
+                case EnemyType.type02:
+                    yield return FireBurst();
+                    break;
+
+                case EnemyType.type03:
+                    yield return FireBurst();
+                    break;
+
+                default:
+                    yield return FireSingleRound();
+                    break;
             }
         }
+    }
+
+    float GetClampedFireInterval()
+    {
+        float difficultyAdjusted = 7f - DataHandlerScript.instance.diffLevel;
+
+        // Guardrail: never allow zero/negative or absurdly small intervals
+        difficultyAdjusted = Mathf.Clamp(
+            difficultyAdjusted,
+            minimumFireInterval,
+            7f
+        );
+
+        return Random.Range(1f, difficultyAdjusted);
+    }
+
+    IEnumerator FireSingleRound()
+    {
+        foreach (var g in gun)
+        {
+            if (firingDelay > 0f)
+                yield return new WaitForSeconds(firingDelay);
+
+            g.Emit(1);
+        }
+
+        TriggerAnimation();
+    }
+
+    IEnumerator FireBurst()
+    {
+        int rounds = Random.Range(1, maxBurstRounds + 1);
+
+        for (int i = 0; i < rounds; i++)
+        {
+            if (firingDelay > 0f)
+                yield return new WaitForSeconds(firingDelay);
+
+            foreach (var g in gun)
+            {
+                g.Emit(1);
+            }
+
+            TriggerAnimation();
+        }
+    }
+
+    void TriggerAnimation()
+    {
+        if (!isAnimating)
+            StartCoroutine(AnimateShipSprites(0.05f));
+    }
+
+    IEnumerator AnimateShipSprites(float playDelay)
+    {
+        if (firingSprites == null || firingSprites.Length == 0)
+            yield break;
+
+        isAnimating = true;
+
+        foreach (var sprite in firingSprites)
+        {
+            shipRenderer.sprite = sprite;
+            yield return new WaitForSeconds(playDelay);
+        }
+
+        yield return new WaitForSeconds(playDelay);
+        shipRenderer.sprite = idleSprite;
+
+        isAnimating = false;
     }
 
     public void StopGuns()
@@ -85,5 +159,10 @@ public class EnemyBehaviour : MonoBehaviour
             StopCoroutine(firingSystem);
             firingSystem = null;
         }
+    }
+
+    void OnDisable()
+    {
+        StopGuns();
     }
 }

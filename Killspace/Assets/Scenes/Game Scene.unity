@@ -1048,7 +1048,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 420447890}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8, y: 1, z: 0}
+  m_LocalPosition: {x: -8, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1069,6 +1069,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyShips:
   - {fileID: 7732979600040814966, guid: aee097fd581f98645a1e0f10c5daba06, type: 3}
+  - {fileID: 7732979600040814966, guid: 041d8f797ff8d9648882b83510dd2b57, type: 3}
+  - {fileID: 7732979600040814966, guid: 17ad8f036de59bf4ba7825dc78cf5dcf, type: 3}
 --- !u!1 &504389086
 GameObject:
   m_ObjectHideFlags: 0
@@ -2093,7 +2095,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 75317a4c69cfa154ea53d8c967146841, type: 3}
+  m_audioClip: {fileID: 8300000, guid: b7d26e1f727f8cb49ba3e3c3193de9c3, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
