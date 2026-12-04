@@ -20,7 +20,7 @@ public class MenuLoadScript : MonoBehaviour
     private void Start()
     {
         difficultyPage.SetActive(false);
-        FindObjectOfType<SceneHandler>().CreateTransition(false);
+        // FindObjectOfType<SceneHandler>().CreateTransition(false);
         difficultyPageAC = difficultyPage.GetComponent<Animator>();
         FindObjectOfType<MusicScript>().PlayMusic();
     }

@@ -5,21 +5,23 @@ using UnityEngine.SceneManagement;
 
 public class SceneHandler : MonoBehaviour
 {
-    [SerializeField] GameObject transistion;
+    // [SerializeField] GameObject transistion;
 
     const string TRANSITION_BOOL = "isSceneExit";
     const string TRANSITION_TAG = "Transistion";
 
+    public static SceneHandler instance;
+
     private void Awake()
     {
-        if(FindObjectsOfType<SceneHandler>().Length > 1)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
+            return;
         }
-        else
-        {
-            DontDestroyOnLoad(gameObject);
-        }
+
+        instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     public void ResetGame()
@@ -34,20 +36,34 @@ public class SceneHandler : MonoBehaviour
 
     IEnumerator ChangeSceneAfterDelay(int buildIndex, float delay)
     {
-        CreateTransition(true);
-        yield return new WaitForSeconds(delay);
+        CreateTransition(true, 1.5f);
+        yield return new WaitForSeconds(delay + 2);
         SceneManager.LoadScene(buildIndex);
     }
 
-    public void CreateTransition(bool state)
+    public void CreateTransition(bool state, float delay = 0)
     {
-        foreach(var effect in GameObject.FindGameObjectsWithTag(TRANSITION_TAG))
-        {
-            Destroy(effect);
-        }
+        StartCoroutine(TransistionStartDelay(state, delay));
+    }
 
-        var newTran = Instantiate(transistion, Vector2.zero, Quaternion.identity);
-        newTran.GetComponent<Animator>().SetBool(TRANSITION_BOOL, state);
+    IEnumerator TransistionStartDelay(bool state, float delay)
+    {
+        // yield return new WaitForSeconds(delay);
+        // var newTran = Instantiate(transistion, Vector2.zero, Quaternion.identity);
+        // newTran.GetComponent<Animator>().SetBool(TRANSITION_BOOL, state);
+        //  newTran.GetComponent<Animator>().StopPlayback();
+        // string currentState = state ? "fade_out" : "fade_in";
+        // newTran.GetComponent<Animator>().Play(currentState, 0, 0);
+
+        yield return new WaitForSeconds(delay);
+        if (state)
+        {
+            TransitionScript.instance.PlayFadeOutEffect();
+        }
+        else
+        {
+            TransitionScript.instance.PlayFadeInEffect();
+        }
     }
 
     public void OnStartButtonPressed()
@@ -58,7 +74,7 @@ public class SceneHandler : MonoBehaviour
     public void StartGame()
     {
         // FindObjectOfType<MusicScript>().PlayMusic();
-        StartCoroutine(ChangeSceneAfterDelay(1, 3));
+        StartCoroutine(ChangeSceneAfterDelay(1, 0.5f));
     }
 
     public int GetCurrentSceneIndex()

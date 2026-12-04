@@ -121,7 +121,7 @@ SpriteRenderer:
   m_SortingLayerID: 693158859
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: e78693551948adb49a8bb7587e7bc57e, type: 3}
+  m_Sprite: {fileID: -1798519007, guid: aca8bccb74305ad469912e1a43603f21, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -168,7 +168,6 @@ Transform:
   - {fileID: 4516261593163546851}
   - {fileID: 2056519908443199235}
   - {fileID: 9178548023606008913}
-  - {fileID: 5162394445514615713}
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -211,7 +210,6 @@ MonoBehaviour:
   shipCollider: {fileID: 281878452565299823}
   thruster:
   - {fileID: 2056519908443199233}
-  - {fileID: 5162394445514615715}
   baseXP: 10
   hitColor: {r: 1, g: 0.4009434, b: 0.4009434, a: 0.5019608}
   hitParticles: {fileID: 1712869673201588984, guid: 4f757179cedbe9a4f82e07ba72f94209, type: 3}
@@ -241,7 +239,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7732979600040814966}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a196b89cd8ce5e940ad16880e275b9ab, type: 3}
   m_Name: 
@@ -269,6 +267,10 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 8118525745834476217}
     m_Modifications:
+    - target: {fileID: 4402553283901198696, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 10301, guid: 0000000000000000f000000000000000, type: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: prewarm
       value: 0
@@ -299,11 +301,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: InitialModule.startSize.scalar
-      value: 0.29
+      value: 0.68
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: EmissionModule.rateOverTime.scalar
       value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 0.91
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: InitialModule.startColor.maxColor.a
@@ -311,15 +317,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: InitialModule.startColor.maxColor.b
-      value: 0.24056602
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: InitialModule.startColor.maxColor.g
-      value: 0.24056602
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: InitialModule.startColor.maxColor.r
-      value: 1
+      value: 0.88848054
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198698, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: m_Name
@@ -331,11 +337,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.22
+      value: -0.002
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.683
+      value: 0.575
       objectReference: {fileID: 0}
     - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -380,73 +386,6 @@ ParticleSystem:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
   m_PrefabInstance: {fileID: 2419342395736819304}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &8844366561691056842
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    m_TransformParent: {fileID: 8118525745834476217}
-    m_Modifications:
-    - target: {fileID: 4402553283901198698, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_Name
-      value: Thruster (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_RootOrder
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -0.22
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.683
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: -90
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
---- !u!4 &5162394445514615713 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4402553283901198699, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-  m_PrefabInstance: {fileID: 8844366561691056842}
-  m_PrefabAsset: {fileID: 0}
---- !u!198 &5162394445514615715 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 4402553283901198697, guid: 674c68ece0156fe4e9db744589961cc1, type: 3}
-  m_PrefabInstance: {fileID: 8844366561691056842}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &9002835272010250837
 PrefabInstance:

@@ -6,9 +6,10 @@ using UnityEngine.UI;
 
 public class ScoreKeeper : MonoBehaviour
 {
-    [SerializeField] TextMeshProUGUI xpCountertext;
+    [SerializeField] Slider xpCounterSlider;
     [SerializeField] TextMeshProUGUI lvlCounterText;
-    [SerializeField] GameObject[] playerLives;
+    // [SerializeField] GameObject[] playerLives;
+    [SerializeField] Slider healthSlider;
     [SerializeField] GameObject damageIndicator;
     [SerializeField] GameObject playerLivesPanel;
     [SerializeField] GameObject levelPanel;
@@ -23,8 +24,10 @@ public class ScoreKeeper : MonoBehaviour
 
     private void Start()
     {
-        SetLives();
+        // SetLives();
         StartCoroutine(DisplayWaveWarning(1));
+        healthSlider.maxValue = 1;
+        healthSlider.value = 1;
     }
 
     IEnumerator DisplayWaveWarning(float delay)
@@ -33,20 +36,20 @@ public class ScoreKeeper : MonoBehaviour
         Createnotification();
     }
 
-    public void SetLives()
+    /*public void SetLives()
     {
         foreach (var child in playerLives)
         {
             child.gameObject.SetActive(false);
         }
-    }
+    }*/
 
     public void UpdateLivesCount()
     {
-        // StartCoroutine(Flash(playerLivesPanel.GetComponent<Image>(), 0.2f, defaultColor, damageColor));
-
-        int currentLife = DataHandlerScript.instance.livesLeft;
-        foreach (var child in playerLives)
+        StartCoroutine(Flash(playerLivesPanel.GetComponent<Image>(), 0.2f, defaultColor, damageColor));
+        float currentLife = DataHandlerScript.instance.livesLeft;
+        healthSlider.value = currentLife;
+        /*foreach (var child in playerLives)
         {
             child.SetActive(false);
         }
@@ -57,18 +60,24 @@ public class ScoreKeeper : MonoBehaviour
             {
                 playerLives[i].SetActive(true);
             }
-        }
+        }*/
     }
 
-    public void UpdateXPUI(int playerXP, int xpForNextLevel)
+    public void UpdateXPUI(int playerXP, int xpForNextLevel, bool isLvlUp = false)
     {
-        xpCountertext.text = playerXP.ToString() + " / " + xpForNextLevel.ToString();
+        xpCounterSlider.maxValue  = xpForNextLevel;
+        xpCounterSlider.value = playerXP;
+
+        if(isLvlUp)
+        {
+            // StartCoroutine(Flash(levelPanel.GetComponent<Image>(), 0.5f, defaultColor, levelUpColor));
+            xpCounterSlider.value = 0;            
+        }
     }
 
     public void UpdateLevelUI(int playerLvl) 
     {
         StartCoroutine(Flash(levelPanel.GetComponent<Image>(), 0.5f, defaultColor, levelUpColor));
-
         lvlCounterText.text = playerLvl.ToString();
     }
 

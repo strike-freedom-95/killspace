@@ -5,10 +5,13 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Menu Scene.unity
     guid: 8e7fcf1e55491c94e94f1308a67eaad1
   - enabled: 1
-    path: Assets/Scenes/Game Scene.unity
+    path: Assets/Scenes/Main Menu.unity
+    guid: 46f76d7e09eabf0499ca24f13108a396
+  - enabled: 1
+    path: Assets/Scenes/Space Dogfight.unity
     guid: 155ec5413ed3cea4a80e843db42dfa51
   m_configObjects: {}

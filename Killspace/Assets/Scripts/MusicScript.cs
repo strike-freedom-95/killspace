@@ -46,7 +46,7 @@ public class MusicScript : MonoBehaviour
     }
 
     IEnumerator FadeRoutine(float targetVolume, bool playIfNeeded)
-    {
+    {        
         if (FindObjectOfType<SceneHandler>().GetCurrentSceneIndex() == 0)
             musicSource.clip = menuMusic;
         else
@@ -71,5 +71,8 @@ public class MusicScript : MonoBehaviour
             musicSource.Stop();
 
         fadeRoutine = null;
+
+        Debug.LogError("MUSIC SEQUENCE COMPLETED");
+
     }
 }

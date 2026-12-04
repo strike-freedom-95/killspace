@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8eb91e395d5e2f948bdaafa552141e96, type: 3}
+  m_Name: Initial
+  m_EditorClassIdentifier: 
+  narrativeTexts:
+  - Sector 24...
+  - Around 2 hours ago
+  - our sensors detected a portal of unknown origin.
+  - Quick Response Team Denver was dispatched to investigate.
+  - Their last transmission reported hostile entities guarding the anomaly.
+  - "Then\u2014silence. Absolute, unbroken silence."
+  - We cannot risk another squadron lost to the void.
+  - Which leaves only one option.
+  - I am Maelstrom.
+  - And I am being deployed to end this threat.

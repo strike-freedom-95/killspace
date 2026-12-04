@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
 {
     int playerXP;
     int playerLvl;
-    int xpForNextLevel;
+    int xpForNextLevel = 50;
     int score = 0;
 
     public bool isCrateReset = false;
@@ -16,12 +16,18 @@ public class GameManager : MonoBehaviour
     // [SerializeField] TextMeshProUGUI lvlCounterText;
     // [SerializeField] GameObject[] playerLives;
 
+    public static GameManager Instance { get; private set; }
+
     private void Awake()
     {
-        if(FindObjectsOfType<GameManager>().Length > 1)
+        if (Instance != null && Instance != this)
+        {
             Destroy(gameObject);
-        else
-            DontDestroyOnLoad(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     private void Start()
@@ -60,18 +66,21 @@ public class GameManager : MonoBehaviour
 
     public void IncreaseXP(int xp)
     {
+        bool isReset = false;
         playerXP += xp;
-        // xpCountertext.text = playerXP.ToString() + " / " + xpForNextLevel.ToString();
-        FindObjectOfType<ScoreKeeper>().UpdateXPUI(playerXP, xpForNextLevel);
+        // xpCountertext.text = playerXP.ToString() + " / " + xpForNextLevel.ToString();        
 
-        if (playerXP > xpForNextLevel) 
+        if (playerXP > xpForNextLevel)
         {
+            isReset = true;
             xpForNextLevel *= 2;
             IncreaseLvl();
         }
+
+        FindObjectOfType<ScoreKeeper>().UpdateXPUI(playerXP, xpForNextLevel, isReset);
     }
 
-    public void IncreaseLvl() 
+    public void IncreaseLvl()
     {
         playerLvl++;
         // lvlCounterText.text =  "Lvl " + playerLvl.ToString();
@@ -100,7 +109,7 @@ public class GameManager : MonoBehaviour
 
     public void IncreaseScore(int newScore)
     {
-        if(DataHandlerScript.instance.diffLevel > 0)
+        if (DataHandlerScript.instance.diffLevel > 0)
         {
             score += (newScore * DataHandlerScript.instance.diffLevel);
         }
@@ -108,7 +117,7 @@ public class GameManager : MonoBehaviour
         {
             score += newScore;
         }
-        
+
         FindObjectOfType<ScoreUIScript>().UpdateScoreText(score);
     }
 

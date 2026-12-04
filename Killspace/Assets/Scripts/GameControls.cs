@@ -6,12 +6,14 @@ using UnityEngine;
 public class GameControls : MonoBehaviour
 {
     GameObject player;
-    float hMovement;
+    float hMovement, vMovement;
     Rigidbody2D rb;
     bool isTriggerPressed = false;
     bool isGameQuit = false;
     bool isGameOver = false;
     bool isQuitActionStarted = false;
+    bool isShipLocked = true;
+    bool isPaused = false;
 
     [SerializeField] Joystick controlStick;
     [SerializeField] float moveSpeed = 1f;
@@ -19,14 +21,19 @@ public class GameControls : MonoBehaviour
     [SerializeField] TextMeshProUGUI scoreText;
     [SerializeField] TextMeshProUGUI quitMessage;
     [SerializeField] AudioClip gameQuitSFX;
-
+    [SerializeField] float unlockTime = 5f;
+    [SerializeField] CanvasGroup pauseCanvas;
+ 
     // STRING CONSTANT
     const string SHIP_TAG = "Human";
     const string HVALUE = "Horizontal";
+    const string V_VALUE = "Vertical";
     const string FIRE_BUTTON = "Fire1";
     const string ANIM_GAMEOVER = "isGameOver";
     const string QUIT_TOUCH = "TOUCH SCREEN TO QUIT TO MAIN MENU";
     const string QUIT_BUTTON = "PRESS ANY KEY TO QUIT TO MAIN MENU";
+
+    PlayerControls pc;
 
 
     private void Awake()
@@ -36,18 +43,29 @@ public class GameControls : MonoBehaviour
         {
             GetComponent<CanvasGroup>().alpha = 0;
         }
+
+        pauseCanvas.alpha = 0;
     }
 
     private void Start()
     {
-        // Debug.LogError("PLAYER COUNT : " + GameObject.FindGameObjectsWithTag("Human").Length);
+        // Debug.LogError("PLAYER COUNT : " + GameObject.FindGameObjectsWithTag("Human").Length); 
         gameOverCanvas.GetComponent<CanvasGroup>().alpha = 0;
 
-        if(GameObject.FindGameObjectWithTag(SHIP_TAG) != null)
+        if (GameObject.FindGameObjectWithTag(SHIP_TAG) != null)
         {
             player = GameObject.FindGameObjectWithTag(SHIP_TAG);
             rb = player.GetComponent<Rigidbody2D>();
+            pc = player.GetComponent<PlayerControls>();
         }
+
+        StartCoroutine(UnlockShipAfterDelay(unlockTime));
+    }
+
+    IEnumerator UnlockShipAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        isShipLocked = false;
     }
 
     private void Update()
@@ -61,14 +79,18 @@ public class GameControls : MonoBehaviour
             }
         }
 
+        // AJ : If the game feels stuck check this area first
+        if (DataHandlerScript.instance == null)
+            return;
+
         if (DataHandlerScript.instance.isGameStopped)
             return;
 
         if (player == null)
-            return;        
+            return;
 
         if (Application.isMobilePlatform)
-        { 
+        {
             hMovement = controlStick.Horizontal;
             // Debug.LogError("HMOVEMETN : " + (hMovement));
             Shoot();
@@ -76,14 +98,36 @@ public class GameControls : MonoBehaviour
         else
         {
             hMovement = Input.GetAxisRaw(HVALUE);
+            vMovement = Input.GetAxisRaw(V_VALUE);
+            PlayerSpriteHandler((int)hMovement);
             KMShoot();
             if (Input.GetKeyUp(KeyCode.Escape) && !isGameQuit)
             {
-                isGameQuit = true;
-                StopGame();
+                // isGameQuit = true;
+                // StopGame();
+                Cursor.visible = false;
+                isPaused = !isPaused;
+                Time.timeScale = isPaused ? 0 : 1;
+                pauseCanvas.alpha = isPaused ? 1 : 0;
+                Cursor.visible = false;
             }
         }
 
+    }
+
+    void PlayerSpriteHandler(int hMovement)
+    {
+        if (isShipLocked)
+            return;
+
+        int index = 0;
+        switch (hMovement)
+        {
+            case -1: index = 1; break;
+            case 1: index = 2; break;
+            case 0: index = 0; break;
+        }
+        pc.SetPlayerSprite(index);
     }
 
     private void KMShoot()
@@ -93,7 +137,7 @@ public class GameControls : MonoBehaviour
 
         if (Input.GetButton(FIRE_BUTTON))
         {
-            player.GetComponent<PlayerControls>().FireGun();
+            pc.FireGun();
         }
     }
 
@@ -106,21 +150,31 @@ public class GameControls : MonoBehaviour
         {
             if (player != null)
             {
-                player.GetComponent<PlayerControls>().FireGun();
+                pc.FireGun();
             }
         }
     }
 
     private void FixedUpdate()
     {
+        // AJ : If the game feels stuck check this area first
+        if (DataHandlerScript.instance == null)
+        {
+            // Debug.LogError("Data Handler script is not in the scene");
+            return;
+        }
+
         if (DataHandlerScript.instance.isGameStopped)
             return;
 
-        if (rb != null) 
+        if (rb != null)
         {
             // rb.velocity = Vector2.right * hMovement * moveSpeed;
-            
-            rb.AddForce(Vector2.right * hMovement * moveSpeed);
+
+            // rb.AddForce(Vector2.right * hMovement * moveSpeed);
+            if (isShipLocked)
+                return;
+            rb.AddForce(new Vector2(hMovement, vMovement) * moveSpeed);
         }
     }
 
@@ -146,6 +200,11 @@ public class GameControls : MonoBehaviour
         gameOverCanvas.GetComponent<Animator>().SetTrigger(ANIM_GAMEOVER);
         gameOverCanvas.GetComponent<AudioSource>().Play();
         StartCoroutine(SetStatusAfterDelay(1));
+    }
+
+    public void PauseGame()
+    {
+        
     }
 
     IEnumerator SetStatusAfterDelay(float delay)

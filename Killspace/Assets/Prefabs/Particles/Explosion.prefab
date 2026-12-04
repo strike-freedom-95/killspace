@@ -223,7 +223,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.3160377, b: 0.3160377, a: 1}
+      maxColor: {r: 0.505717, g: 0.08962262, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -4761,7 +4761,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0f0a2b4e575d0ce4e94049c45d3f152d, type: 2}
+  - {fileID: 2100000, guid: ed04bca774fb22049823a473fed300ac, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -5039,8 +5039,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 1, g: 0.50728756, b: 0, a: 1}
-      maxColor: {r: 1, g: 1, b: 1, a: 1}
+      minColor: {r: 1, g: 0.1462264, b: 0.9123718, a: 1}
+      maxColor: {r: 0.7910777, g: 0.43921566, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -6114,7 +6114,7 @@ ParticleSystem:
         m_RotationOrder: 4
     separateAxes: 0
   ColorModule:
-    enabled: 0
+    enabled: 1
     gradient:
       serializedVersion: 2
       minMaxState: 1
@@ -9596,9 +9596,9 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: -606567077
-  m_SortingLayer: 1
-  m_SortingOrder: 0
+  m_SortingLayerID: 693158859
+  m_SortingLayer: 2
+  m_SortingOrder: 10
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -9655,11 +9655,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sounds:
-  - {fileID: 8300000, guid: f72d9b798f65b9f47b89fe8f24b086db, type: 3}
-  - {fileID: 8300000, guid: 9078ca4182a074642841f8d36e5dccf7, type: 3}
-  - {fileID: 8300000, guid: 5f9d5f198398cf34c835d445f283e8a6, type: 3}
-  - {fileID: 8300000, guid: 5da717a257ad55e419f12f0f1c43113f, type: 3}
-  - {fileID: 8300000, guid: c3c4e2681019ec54db8b286c90da7d90, type: 3}
+  - {fileID: 8300000, guid: 338e297ddbb723b4e9ff1ca68f28c23c, type: 3}
+  - {fileID: 8300000, guid: 804ac88797fb26d47bb7fa5076732b6b, type: 3}
+  - {fileID: 8300000, guid: 2352a4d56fc363f48b41a7c2c4efdf3a, type: 3}
+  - {fileID: 8300000, guid: 1d9fa381fdc801e4497e26f462a561fa, type: 3}
+  - {fileID: 8300000, guid: 9cf44d4794a25924a8d9043a87e8da22, type: 3}
 --- !u!82 &7462492245231836436
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9672,8 +9672,8 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 0.3
-  m_Pitch: 1
+  m_Volume: 0.6
+  m_Pitch: 2
   Loop: 0
   Mute: 0
   Spatialize: 0

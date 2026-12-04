@@ -7,9 +7,10 @@ public class DataHandlerScript : MonoBehaviour
     public static DataHandlerScript instance;
 
     public int diffLevel = 0;
-    public int livesLeft = 0;
+    public float livesLeft = 0;
 
     public bool isGameStopped = false;
+    public bool isFirstLaunch = true;
 
     private void Awake()
     {

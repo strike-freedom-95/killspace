@@ -11,19 +11,25 @@ public class PlayerControls : MonoBehaviour
 
     [SerializeField] GameObject shipSprite;
     [SerializeField] GameObject shipCollider;
-    [SerializeField] ParticleSystem thruster;
+    [SerializeField] ParticleSystem[] thrusters;
+    [SerializeField] GameObject[] thrustType;
     [SerializeField] ParticleSystem hitParticles;
     [SerializeField] Color hitColor;
+    [SerializeField] Sprite[] shipSprites;
+    [SerializeField] SpriteRenderer shadowRenderer;
+    [SerializeField] bool isSpaceMission = false;
 
     AudioSource gunSound;
     bool isFiring = false;
     bool isDead = false;
 
     CinemachineImpulseSource impulseSrc;
+    SpriteRenderer sr;
 
-    int health = 5;
+    float health = 100;
     Color normalColor;
     int gunIndex = 0;
+    private Vector3[] thrusterPos;
 
     IEnumerator damagerHandler;
 
@@ -32,13 +38,35 @@ public class PlayerControls : MonoBehaviour
 
     private void Awake()
     {
+        sr = shipSprite.GetComponent<SpriteRenderer>();
         normalColor = Color.white;
-        damagerHandler = DamageEffect();        
+        damagerHandler = DamageEffect();
+        TurnOnAfterBurner(true);
+        StartCoroutine(DisableABAfterDelay(3));
+
+        thrusterPos = new Vector3[thrusters.Length];
+
+        for (int i = 0; i < thrusters.Length; i++)
+        {
+            thrusterPos[i] = thrusters[i].transform.localPosition;
+        }
+    }
+
+    void TurnOnAfterBurner(bool status)
+    {
+        thrustType[0].SetActive(status);
+        thrustType[1].SetActive(!status);
+    }
+
+    IEnumerator DisableABAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        TurnOnAfterBurner(false);
     }
 
     int LevelCheck()
     {
-        if(DataHandlerScript.instance == null)
+        if (DataHandlerScript.instance == null)
         {
             return 0;
         }
@@ -46,8 +74,8 @@ public class PlayerControls : MonoBehaviour
         int level = DataHandlerScript.instance.diffLevel;
         switch (level)
         {
-            case 0: return 5; 
-            case 1: return 3; 
+            case 0: return 5;
+            case 1: return 3;
             case 2: return 1;
             default: return 0;
         }
@@ -57,16 +85,66 @@ public class PlayerControls : MonoBehaviour
     {
         impulseSrc = GetComponent<CinemachineImpulseSource>();
         gunSound = GetComponent<AudioSource>();
-        FindObjectOfType<SceneHandler>().CreateTransition(false); // To trigger the transistion animation
+        // Debug.LogError("TRIGGERERED");
+        // FindObjectOfType<SceneHandler>().CreateTransition(false,3); // To trigger the transistion animation
+        // TransitionScript.instance.PlayExitSceneEvent();
+        TransitionScript.instance.PlayFadeInEffect();
 
         if (FindObjectOfType<MusicScript>() != null)
             FindObjectOfType<MusicScript>().PlayMusic();
-        
+
         FindObjectOfType<GameManager>().ResetScore();
 
         health = LevelCheck();
         DataHandlerScript.instance.livesLeft = health;
         FindObjectOfType<GameManager>().UpdateLivesCount();
+
+        shadowRenderer.gameObject.SetActive(!isSpaceMission);
+    }
+
+    public void SetPlayerSprite(int index)
+    {
+        sr.sprite = shipSprites[index];
+
+        if (!isSpaceMission)
+            shadowRenderer.sprite = shipSprites[index];
+
+        float offset = index switch
+        {
+            < 0 => -0.025f,
+            > 0 => 0.025f,
+            _ => 0f
+        };
+
+        for (int i = 0; i < thrusters.Length; i++)
+        {
+            float direction = i % 2 == 0 ? 1f : -1f;
+
+            thrusters[i].transform.localPosition =
+                thrusterPos[i] + Vector3.right * (offset * direction);
+        }
+
+        /*if(index < 0)
+        {
+            thrusters[0].gameObject.transform.position = thrusterPos[0] + new Vector2(-0.025f, 0);
+            thrusters[1].gameObject.transform.position = thrusterPos[1] + new Vector2(0.025f, 0);
+            thrusters[2].gameObject.transform.position = thrusterPos[2] + new Vector2(-0.025f, 0);
+            thrusters[3].gameObject.transform.position = thrusterPos[3] + new Vector2(0.025f, 0);
+        }
+        else if(index > 0)
+        {
+            thrusters[0].gameObject.transform.position = thrusterPos[0] + new Vector2(0.025f, 0);
+            thrusters[1].gameObject.transform.position = thrusterPos[1] + new Vector2(-0.025f, 0);
+            thrusters[2].gameObject.transform.position = thrusterPos[2] + new Vector2(0.025f, 0);
+            thrusters[3].gameObject.transform.position = thrusterPos[3] + new Vector2(-0.025f, 0);
+        }
+        else
+        {
+            thrusters[0].gameObject.transform.position = thrusterPos[0];
+            thrusters[1].gameObject.transform.position = thrusterPos[1];
+            thrusters[2].gameObject.transform.position = thrusterPos[2];
+            thrusters[3].gameObject.transform.position = thrusterPos[3];
+        }*/
     }
 
     public void FireGun()
@@ -74,16 +152,16 @@ public class PlayerControls : MonoBehaviour
         if (DataHandlerScript.instance.isGameStopped)
             return;
 
-        if(isDead)
+        if (isDead)
             return;
 
-        if(isFiring)
+        if (isFiring)
             return;
 
         switch (gunIndex)
         {
-            case 0:SingleGunFire();break;
-            case 1:DualGunFire(); break;
+            case 0: SingleGunFire(); break;
+            case 1: DualGunFire(); break;
             case 2: TriGunFire(); break;
             case 3: QuadGunFire(); break;
             case 4: AllGunsFire(); break;
@@ -110,7 +188,8 @@ public class PlayerControls : MonoBehaviour
 
         if (collision.gameObject.CompareTag(ENEMY_TAG) && !isDead)
         {
-             DeathSequence();
+            DeathSequence();
+            // health -= Random.Range(40, 70);
         }
     }
 
@@ -122,11 +201,11 @@ public class PlayerControls : MonoBehaviour
 
             switch (choice)
             {
-                case 0:IncreaseHealth(); break;
-                case 1:IncreaseArsenal();break;
-                default:break;
+                case 0: IncreaseHealth(); break;
+                case 1: IncreaseArsenal(); break;
+                default: break;
             }
-            
+
             Destroy(collision.gameObject);
         }
     }
@@ -143,12 +222,17 @@ public class PlayerControls : MonoBehaviour
 
         shipSprite.SetActive(false);
         shipCollider.SetActive(false);
-        thruster.Stop();
+        // thruster.Stop();
+
+        foreach (var engine in thrusters)
+        {
+            engine.Stop();
+        }
 
         // FindObjectOfType<GameManager>().ResetScore();
         FindObjectOfType<GameControls>().StopGame();
 
-        if(!DataHandlerScript.instance.isGameStopped)
+        if (!DataHandlerScript.instance.isGameStopped)
             DataHandlerScript.instance.isGameStopped = true;
 
         // Destroy(gameObject, 3);
@@ -161,7 +245,8 @@ public class PlayerControls : MonoBehaviour
 
         if (other.CompareTag(ENEMY_TAG))
         {
-            health--;
+
+            health -= Random.Range(10, 40);
 
             StartCoroutine(DamageEffect());
 
@@ -185,9 +270,9 @@ public class PlayerControls : MonoBehaviour
 
         if (Application.isMobilePlatform)
         {
-            #if UNITY_ANDROID
+#if UNITY_ANDROID
             Handheld.Vibrate();
-            #endif
+#endif
         }
 
         Instantiate(hitParticles, transform.position, Quaternion.identity);
@@ -200,7 +285,7 @@ public class PlayerControls : MonoBehaviour
 
     void IncreaseHealth()
     {
-        health = Mathf.Clamp(health + 1, 0, 5);
+        health = Mathf.Clamp(health + 25, 0, 100);
         DataHandlerScript.instance.livesLeft = health;
         FindObjectOfType<GameManager>().UpdateLivesCount();
         FindObjectOfType<ScoreKeeper>().DisplayVoiceText("+1 Extra Life!!");
@@ -220,6 +305,7 @@ public class PlayerControls : MonoBehaviour
             gunSound.Play();
         }
         isFiring = true;
+        GetComponent<Animator>().Play("player_firing", 0, 0);
         StartCoroutine(ReloadDelay());
     }
 
